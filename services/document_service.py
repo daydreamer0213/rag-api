@@ -1,10 +1,11 @@
 """
-文档处理服务：解析 + 分段标记 + 强制词校验的调用封装
+文档处理服务：解析 → 分段标记 → 块内合并 → 强制词校验
 """
 
 from services.parsing.parser import parse_document
 from services.parsing.force_word_checker import check_force_words
 from services.parsing.segment_marker import inject_parent_child_markers
+from services.parsing.block_merger import merge_within_blocks
 
 
 def process_document(file_path: str) -> dict:
@@ -24,13 +25,17 @@ def process_document(file_path: str) -> dict:
     if not extracted_text.strip():
         return {"success": False, "error": "文档解析后内容为空"}
 
+    # 1. 注入父子分块标记
     marked_text = inject_parent_child_markers(extracted_text)
 
-    force_check = check_force_words(original_text=extracted_text, parsed_text=marked_text)
+    # 2. 在标记边界内合并错误换行
+    merged_text = merge_within_blocks(marked_text)
+
+    force_check = check_force_words(original_text=extracted_text, parsed_text=merged_text)
 
     return {
         "success": True,
-        "text": marked_text,
+        "text": merged_text,
         "original_text": extracted_text,
         "force_check": force_check
     }

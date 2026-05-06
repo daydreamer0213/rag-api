@@ -42,7 +42,7 @@ async def upload_to_dify(marked_text: str, version_info: dict) -> dict:
                         },
                         "subchunk_segmentation": {
                             "separator": "<child>",
-                            "max_tokens": 50,
+                            "max_tokens": 150,
                             "chunk_overlap": 0
                         }
                     }

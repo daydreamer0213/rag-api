@@ -4,13 +4,22 @@
 
 import re
 
+# 假期关键词（精确匹配整行内容）
+_LEAVE_KEYWORDS = {
+    "病假", "事假", "婚假", "丧假",
+    "产假及相关生育假期",
+    "年休假",
+}
+
 
 def inject_parent_child_markers(text: str) -> str:
     """
     为制度文档注入父子分块标记
 
     标记规则：
-    - <parent>: 中文数字编号开头（第一章、第一条、一、、（一）等）
+    - <parent>: 中文数字编号开头（第一章、第一条、一、、（一）等），
+                或单行内容精确匹配假期关键词（病假、事假、婚假、丧假、
+                产假及相关生育假期、年休假）
     - <child>: 阿拉伯数字编号开头（1、1.、（1）等）
 
     Args:
@@ -45,7 +54,16 @@ def inject_parent_child_markers(text: str) -> str:
             stripped
         ))
 
-        if is_parent:
+        # 检测假期关键词 → <parent>
+        # 行内容有且仅有病假、事假、婚假、丧假、产假及相关生育假期、
+        # 年休假其中之一时，插入 <parent>（允许行尾带句号）
+        is_leave_heading = (
+            not is_parent
+            and not is_child
+            and stripped.rstrip("。") in _LEAVE_KEYWORDS
+        )
+
+        if is_parent or is_leave_heading:
             result_lines.append("<parent>")
             result_lines.append(line)
         elif is_child:
