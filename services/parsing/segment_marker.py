@@ -49,7 +49,7 @@ def inject_parent_child_markers(text: str) -> str:
         # 检测阿拉伯数字编号 → <child>
         # 1、2、1.、2.、（1）、（2）等
         is_child = bool(re.search(
-            r"^(?:\d+[、.]|"
+            r"^(?:\d+[、.．]|"
             r"（\d+）)",
             stripped
         ))
